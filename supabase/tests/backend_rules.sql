@@ -1,4 +1,4 @@
--- Proves the daily drop against the real database, in the same style as game_rules.sql:
+-- Proves the daily drop and photo proof against the real database, in the same style as game_rules.sql:
 -- everything rolls back because the block ends by raising 'ALL PASS'. Any failed check raises
 -- 'FAIL: ...' instead. Run with the Supabase MCP execute_sql tool or `psql -f`.
 do $$
@@ -16,6 +16,12 @@ declare
   today date := (now() at time zone 'America/Toronto')::date;
   n int;
   failed boolean;
+  ana_a uuid;
+  ben_a uuid;
+  photo text;
+  bad text;
+  st text;
+  cid uuid;
 begin
   insert into auth.users (id, aud, role, raw_user_meta_data)
   values (ana, 'authenticated', 'authenticated', '{"display_name":"Ana"}'),
@@ -108,6 +114,72 @@ begin
   perform set_config('request.jwt.claims', json_build_object('sub', ana, 'role', 'authenticated')::text, true);
   if (select count(*) from public.prompt_runs where group_id = pair) <> 2 then raise exception 'FAIL: member cannot read run log'; end if;
   if exists (select 1 from public.prompt_runs where group_id = solo) then raise exception 'FAIL: outsider reads run log'; end if;
+
+  -- photo proof: Ana uploads into her own folder for her own dare
+  select a.id into ana_a from public.assignments a join public.daily_prompts p on p.id = a.daily_prompt_id
+  where p.group_id = pair and p.prompt_date = today and a.assignee_id = ana;
+  select a.id into ben_a from public.assignments a join public.daily_prompts p on p.id = a.daily_prompt_id
+  where p.group_id = pair and p.prompt_date = today and a.assignee_id = ben;
+  photo := pair || '/' || ana || '/' || ana_a || '.jpg';
+  insert into storage.objects (bucket_id, name, owner_id) values ('proof-photos', photo, ana::text);
+
+  -- malformed or foreign paths are denied by policy, never by a cast error
+  foreach bad in array array[
+    'garbage.jpg',
+    pair || '/' || ana || '/not-a-uuid.jpg',
+    'x/' || ana || '/' || ana_a || '.jpg',
+    pair || '/' || ana || '/' || ana_a || '.gif',
+    upper(photo),
+    photo || '/extra.jpg',
+    pair || '/' || ana || '/' || ben_a || '.jpg'
+  ] loop
+    st := null;
+    begin insert into storage.objects (bucket_id, name, owner_id) values ('proof-photos', bad, ana::text); exception when others then st := sqlstate; end;
+    if st is distinct from '42501' then raise exception 'FAIL: upload to % gave %', bad, coalesce(st, 'no error'); end if;
+  end loop;
+
+  -- Ben, a member, cannot upload into Ana's folder or for Ana's dare from his own folder
+  perform set_config('request.jwt.claims', json_build_object('sub', ben, 'role', 'authenticated')::text, true);
+  foreach bad in array array[pair || '/' || ana || '/' || ana_a || '.png', pair || '/' || ben || '/' || ana_a || '.jpg'] loop
+    st := null;
+    begin insert into storage.objects (bucket_id, name, owner_id) values ('proof-photos', bad, ben::text); exception when others then st := sqlstate; end;
+    if st is distinct from '42501' then raise exception 'FAIL: Ben uploaded to %', bad; end if;
+  end loop;
+
+  -- Ben can see Ana's photo but cannot move it
+  if not exists (select 1 from storage.objects where bucket_id = 'proof-photos' and name = photo) then raise exception 'FAIL: member cannot read photo'; end if;
+  update storage.objects set name = pair || '/' || ben || '/' || ben_a || '.jpg' where bucket_id = 'proof-photos' and name = photo;
+  get diagnostics n = row_count;
+  if n <> 0 then raise exception 'FAIL: Ben moved Ana''s photo'; end if;
+
+  -- Cy is not in the group and cannot see it
+  perform set_config('request.jwt.claims', json_build_object('sub', cy, 'role', 'authenticated')::text, true);
+  if exists (select 1 from storage.objects where bucket_id = 'proof-photos' and name = photo) then raise exception 'FAIL: outsider reads photo'; end if;
+
+  -- attaching: only to your own completion, only the uploaded path for that dare
+  perform set_config('request.jwt.claims', json_build_object('sub', ana, 'role', 'authenticated')::text, true);
+  st := null;
+  begin perform public.attach_proof_photo(ana_a, photo); exception when others then st := sqlstate; end;
+  if st is distinct from '42501' then raise exception 'FAIL: attached before completing'; end if;
+  cid := public.complete_assignment(ana_a);
+  st := null;
+  begin perform public.attach_proof_photo(ana_a, pair || '/' || ben || '/' || ana_a || '.jpg'); exception when others then st := sqlstate; end;
+  if st is distinct from '22023' then raise exception 'FAIL: attached a path outside her folder'; end if;
+  st := null;
+  begin perform public.attach_proof_photo(ana_a, pair || '/' || ana || '/' || ana_a || '.png'); exception when others then st := sqlstate; end;
+  if st is distinct from 'P0002' then raise exception 'FAIL: attached a photo never uploaded'; end if;
+  perform set_config('request.jwt.claims', json_build_object('sub', ben, 'role', 'authenticated')::text, true);
+  st := null;
+  begin perform public.attach_proof_photo(ana_a, photo); exception when others then st := sqlstate; end;
+  if st is distinct from '42501' then raise exception 'FAIL: Ben attached to Ana''s completion'; end if;
+  perform set_config('request.jwt.claims', json_build_object('sub', ana, 'role', 'authenticated')::text, true);
+  if public.attach_proof_photo(ana_a, photo) <> cid then raise exception 'FAIL: attach returned the wrong completion'; end if;
+  if (select proof_photo_path from public.completions where id = cid) is distinct from photo then raise exception 'FAIL: photo not attached'; end if;
+
+  -- Ana can replace her own photo
+  update storage.objects set metadata = '{}' where bucket_id = 'proof-photos' and name = photo;
+  get diagnostics n = row_count;
+  if n <> 1 then raise exception 'FAIL: uploader cannot replace her photo'; end if;
 
   raise exception 'ALL PASS';
 end;
