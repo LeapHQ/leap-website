@@ -209,11 +209,11 @@ button:focus-visible {
 }
 
 .header-row h1 {
-  flex: 1;
+  flex: 1 1 auto;
   font-size: 1.6rem;
   font-weight: 900;
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .chips {
