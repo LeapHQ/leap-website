@@ -48,7 +48,8 @@ export async function loadSnapshot(client: Client, groupId: string): Promise<Gro
  * One channel per group, `group:<id>`, listening to every game table filtered by group_id.
  * Realtime cannot filter DELETE events, so cheer removals are heard unfiltered; the
  * payload only carries the primary key and the listener just triggers a refetch.
- * `onSubscribed` fires on every (re)subscribe so callers can refetch whatever they missed.
+ * `onSubscribed` fires each time the server confirms changes are flowing, which is later than
+ * the channel's SUBSCRIBED status; writes in between are never delivered. Callers refetch there.
  */
 export function subscribeGroup(
   client: Client,
@@ -65,9 +66,10 @@ export function subscribeGroup(
   channel.on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'cheers' }, () =>
     onEvent({ table: 'cheers', eventType: 'DELETE' }),
   )
-  return channel.subscribe((status) => {
-    if (status === 'SUBSCRIBED') onSubscribed()
+  channel.on('system', {}, (m: { extension?: string; status?: string }) => {
+    if (m.extension === 'postgres_changes' && m.status === 'ok') onSubscribed()
   })
+  return channel.subscribe()
 }
 
 /** Turns a Postgres or auth error into a sentence a player can act on. */

@@ -34,10 +34,10 @@ async function signIn(name: string): Promise<Player> {
   return { name, client, id: data.user.id, events: [] }
 }
 
-/** Subscribes the way useGroupSnapshot does and resolves once the channel is live. */
+/** Subscribes the way useGroupSnapshot does and resolves once the server says changes are flowing. */
 function subscribe(p: Player, groupId: string): Promise<void> {
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error(`${p.name} channel never reached SUBSCRIBED`)), 10_000)
+    const timer = setTimeout(() => reject(new Error(`${p.name} channel never confirmed postgres_changes`)), 10_000)
     subscribeGroup(p.client, groupId, (e) => p.events.push(e), () => {
       clearTimeout(timer)
       resolve()
