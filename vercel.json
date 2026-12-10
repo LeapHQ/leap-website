@@ -1,13 +1,7 @@
 {
-  "rewrites": [
-    {
-      "source": "/",
-      "missing": [
-        { "type": "query", "key": "code" },
-        { "type": "query", "key": "g" }
-      ],
-      "destination": "/site/index.html"
-    },
-    { "source": "/app", "destination": "/index.html" }
-  ]
+  "redirects": [
+    { "source": "/", "has": [{ "type": "query", "key": "code" }], "destination": "/app", "permanent": false },
+    { "source": "/", "has": [{ "type": "query", "key": "g" }], "destination": "/app", "permanent": false }
+  ],
+  "rewrites": [{ "source": "/app", "destination": "/app/index.html" }]
 }
