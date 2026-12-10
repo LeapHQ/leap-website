@@ -1,0 +1,13 @@
+{
+  "rewrites": [
+    {
+      "source": "/",
+      "missing": [
+        { "type": "query", "key": "code" },
+        { "type": "query", "key": "g" }
+      ],
+      "destination": "/site/index.html"
+    },
+    { "source": "/app", "destination": "/index.html" }
+  ]
+}
