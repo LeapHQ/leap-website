@@ -1,6 +1,8 @@
 <img src="assets/icon.svg" width="64" height="64" alt="">
 
-# Fear List
+# Leap
+
+Your friends pick what you finally do. Live at https://leap-dares.vercel.app
 
 A multiplayer game for a small group of friends. Everyone lists things they keep putting off and rates each 1 to 5. Each day the group deals the dares: a friend picks one item from your list, never you. You do it, post a line of proof, and the group cheers it live. Do it on consecutive days to grow your streak.
 
