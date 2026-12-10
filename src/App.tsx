@@ -3,6 +3,7 @@ import type { Session } from '@supabase/supabase-js'
 import { supabase } from './lib/supabase'
 import { GroupScreen } from './GroupScreen'
 import { useAction } from './useAction'
+import { Arrow, Hero } from './ui'
 
 type Screen = { kind: 'name' } | { kind: 'choose-group'; inviteCode?: string } | { kind: 'group'; groupId: string }
 
@@ -66,18 +67,23 @@ function NameScreen({ invited }: { invited: boolean }) {
   }
 
   return (
-    <main className="shell center">
-      <h1 className="logo">Fear List</h1>
-      <p className="tagline">
-        {invited ? "You've been invited. " : ''}You list what you're avoiding. Your friends pick which one you do today.
-      </p>
-      <form className="card stack" onSubmit={submit}>
+    <main className="onboard">
+      <Hero eyebrow="Your friends, your dares">What have you been putting off?</Hero>
+      <form className="sheet" onSubmit={submit}>
+        <div className="grabber" />
+        <div className="sheet-head">
+          <h2 className="title">What should friends call you?</h2>
+          <p className="sub">
+            {invited ? "You've been invited. " : ''}You list what you're avoiding. Your friends pick which one you do
+            today.
+          </p>
+        </div>
         <label className="field">
-          <span>Your name</span>
+          <span className="eyebrow">Your name</span>
           <input autoFocus required maxLength={40} value={name} onChange={(e) => setName(e.target.value)} placeholder="Kurt" />
         </label>
         <button className="btn primary" disabled={busy || !name.trim()}>
-          {busy ? 'Joining…' : "Let's go"}
+          {busy ? 'Joining…' : "Let's go"} {!busy && <Arrow />}
         </button>
         {error && <p className="error">{error}</p>}
       </form>
@@ -133,24 +139,39 @@ function ChooseGroupScreen({ inviteCode, go }: { inviteCode?: string; go: Go }) 
   }
 
   return (
-    <main className="shell center">
-      <h1 className="logo">Fear List</h1>
-      {inviteCode && join.busy && <p className="tagline">Joining {inviteCode.toUpperCase()}…</p>}
+    <main className="onboard">
+      <Hero eyebrow="One list each, one dare a day">Who's daring you?</Hero>
+      <div className="sheet">
+        <div className="grabber" />
+        <div className="sheet-head">
+          <h2 className="title">Pick your group</h2>
+          <p className="sub">
+            {inviteCode && join.busy
+              ? `Joining ${inviteCode.toUpperCase()}…`
+              : 'Jump back in, join friends with a code, or start your own.'}
+          </p>
+        </div>
 
-      {mine.length > 0 && (
-        <section className="card stack">
-          <h2>Your groups</h2>
-          {mine.map((g) => (
-            <button key={g.id} className="btn ghost" onClick={() => go({ g: g.id })}>
-              {g.name}
-            </button>
-          ))}
-        </section>
-      )}
+        {mine.length > 0 && (
+          <section className="section">
+            <h3 className="eyebrow">Your groups</h3>
+            <div className="group-list">
+              {mine.map((g) => (
+                <button key={g.id} className="group-row" onClick={() => go({ g: g.id })}>
+                  <span className="square-icon" aria-hidden="true">
+                    {g.name.trim().charAt(0).toUpperCase()}
+                  </span>
+                  <span className="name">{g.name}</span>
+                  <Arrow />
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
 
-      <form className="card stack" onSubmit={submitJoin}>
-        <h2>Join with code</h2>
-        <input
+        <form className="section" onSubmit={submitJoin}>
+          <h3 className="eyebrow">Join with code</h3>
+          <input
           aria-label="Invite code"
           className="code-input"
           required
@@ -158,28 +179,31 @@ function ChooseGroupScreen({ inviteCode, go }: { inviteCode?: string; go: Go }) 
           value={code}
           onChange={(e) => setCode(e.target.value)}
           placeholder="ABC234"
-        />
-        <button className="btn primary" disabled={join.busy || !code.trim()}>
-          {join.busy ? 'Joining…' : 'Join'}
-        </button>
-        {join.error && <p className="error">{join.error}</p>}
-      </form>
+          />
+          <button className="btn primary" disabled={join.busy || !code.trim()}>
+            {join.busy ? 'Joining…' : 'Join'} {!join.busy && <Arrow />}
+          </button>
+          {join.error && <p className="error">{join.error}</p>}
+        </form>
 
-      <form className="card stack" onSubmit={submitCreate}>
-        <h2>Create a group</h2>
-        <input
-          aria-label="Group name"
-          required
-          maxLength={60}
-          value={groupName}
-          onChange={(e) => setGroupName(e.target.value)}
-          placeholder="Grindset"
-        />
-        <button className="btn" disabled={create.busy || !groupName.trim()}>
-          {create.busy ? 'Creating…' : 'Create'}
-        </button>
-        {create.error && <p className="error">{create.error}</p>}
-      </form>
+        <div className="divider" />
+
+        <form className="section" onSubmit={submitCreate}>
+          <h3 className="eyebrow">Create a group</h3>
+          <input
+            aria-label="Group name"
+            required
+            maxLength={60}
+            value={groupName}
+            onChange={(e) => setGroupName(e.target.value)}
+            placeholder="Grindset"
+          />
+          <button className="btn soft" disabled={create.busy || !groupName.trim()}>
+            {create.busy ? 'Creating…' : 'Create'}
+          </button>
+          {create.error && <p className="error">{create.error}</p>}
+        </form>
+      </div>
     </main>
   )
 }
