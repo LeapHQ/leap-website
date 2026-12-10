@@ -220,6 +220,7 @@ h2 {
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.045em;
+  text-wrap: balance;
 }
 
 /* ---------- Hero ---------- */
@@ -231,6 +232,8 @@ h2 {
   gap: 48px;
   padding-top: 40px;
   padding-bottom: 96px;
+  /* The decorative arc is wider than a phone screen; clip it so the page never scrolls sideways. */
+  overflow-x: clip;
 }
 
 .hero-copy > * {
@@ -267,11 +270,10 @@ h2 {
 }
 
 h1 {
-  font-size: clamp(50px, 7.6vw, 108px);
+  font-size: clamp(50px, 6.9vw, 100px);
   font-weight: 800;
   line-height: 0.92;
   letter-spacing: -0.055em;
-  text-wrap: balance;
 }
 
 .hl {
@@ -1147,12 +1149,21 @@ h1 {
 
 /* ---------- The one rule ---------- */
 
+/* A hairline drawn inside the gutter, so section dividers line up with the content edge. */
+.rule,
+.how,
+.why,
+.final,
+.footer {
+  background: linear-gradient(var(--hairline), var(--hairline)) top center / calc(100% - 2 * var(--gutter)) 1px
+    no-repeat;
+}
+
 .rule,
 .how,
 .why {
   padding-top: 112px;
   padding-bottom: 112px;
-  border-top: 1px solid var(--hairline);
 }
 
 .rule h2 {
@@ -1267,17 +1278,43 @@ h1 {
 
 .why-bars {
   display: grid;
-  gap: 6px;
-  margin: 28px 0 22px;
+  gap: 14px;
+  margin: 28px 0 24px;
 }
 
-.why-bars span {
+.why-bar-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.why-bar-label b {
+  font-family: var(--mono);
+  font-weight: 500;
+}
+
+.why-bar.on .why-bar-label {
+  color: var(--text);
+}
+
+.why-bar-track {
+  display: block;
   height: 6px;
   border-radius: 3px;
-  background: var(--hairline);
+  background: var(--raised);
 }
 
-.why-bars span.on {
+.why-bar-track span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: #55554f;
+}
+
+.why-bar.on .why-bar-track span {
   background: var(--lime);
 }
 
@@ -1301,7 +1338,6 @@ h1 {
 .final {
   padding-top: 120px;
   padding-bottom: 140px;
-  border-top: 1px solid var(--hairline);
   text-align: center;
 }
 
@@ -1326,7 +1362,6 @@ h1 {
   gap: 16px;
   padding-top: 28px;
   padding-bottom: 40px;
-  border-top: 1px solid var(--hairline);
   color: var(--muted);
   font-size: 14px;
 }

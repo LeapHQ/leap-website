@@ -12,6 +12,27 @@ const STEPS = [
   { n: '03', title: 'Prove it', body: 'Do it, post a line of proof, and your friends cheer. Miss a day and the streak resets.' },
 ]
 
+const WHY: { big: number; bars: [string, number][]; caption: string; cite: string }[] = [
+  {
+    big: 76,
+    bars: [
+      ['Share progress weekly with a friend', 76],
+      ['Alone', 43],
+    ],
+    caption: 'People who share progress weekly with a friend hit 76% of goals vs 43% alone.',
+    cite: 'Dominican University of California study',
+  },
+  {
+    big: 95,
+    bars: [
+      ['Commit to someone, plus a regular check-in', 95],
+      ['Commit to someone', 65],
+    ],
+    caption: 'Commit to someone and completion jumps to 65%. Add a regular check-in and it reaches 95%.',
+    cite: 'ASTD',
+  },
+]
+
 export function Site() {
   const showcase = useShowcase()
   return (
@@ -61,7 +82,7 @@ export function Site() {
           <div className="section-head">
             <h2 id="live-title">Live from the demo crew</h2>
             <p>
-              Real data from Leap's demo group: five friends, one database, refreshed every 20 seconds.{' '}
+              Real data from Leap's demo group, refreshed every 20 seconds.{' '}
               <a href={DEMO}>Join them →</a>
             </p>
           </div>
@@ -104,32 +125,31 @@ export function Site() {
           <p className="kicker">Why it works</p>
           <h2 id="why-title">Telling a friend changes the odds.</h2>
           <div className="why-grid">
-            <figure className="why-stat">
-              <p className="why-big">
-                76<span>%</span>
-              </p>
-              <div className="why-bars" aria-hidden="true">
-                <span style={{ width: '76%' }} className="on" />
-                <span style={{ width: '43%' }} />
-              </div>
-              <figcaption>
-                People who share progress weekly with a friend hit 76% of goals vs 43% alone.
-                <cite>Dominican University of California study</cite>
-              </figcaption>
-            </figure>
-            <figure className="why-stat">
-              <p className="why-big">
-                95<span>%</span>
-              </p>
-              <div className="why-bars" aria-hidden="true">
-                <span style={{ width: '95%' }} className="on" />
-                <span style={{ width: '65%' }} />
-              </div>
-              <figcaption>
-                Commit to someone and completion jumps to 65%. Add a regular check-in and it reaches 95%.
-                <cite>ASTD</cite>
-              </figcaption>
-            </figure>
+            {WHY.map((w) => (
+              <figure key={w.big} className="why-stat">
+                <p className="why-big">
+                  {w.big}
+                  <span>%</span>
+                </p>
+                <div className="why-bars" aria-hidden="true">
+                  {w.bars.map(([label, pct], i) => (
+                    <div key={label} className={i === 0 ? 'why-bar on' : 'why-bar'}>
+                      <span className="why-bar-label">
+                        {label}
+                        <b>{pct}%</b>
+                      </span>
+                      <span className="why-bar-track">
+                        <span style={{ width: `${pct}%` }} />
+                      </span>
+                    </div>
+                  ))}
+                </div>
+                <figcaption>
+                  {w.caption}
+                  <cite>{w.cite}</cite>
+                </figcaption>
+              </figure>
+            ))}
           </div>
         </section>
 
