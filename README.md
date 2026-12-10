@@ -53,7 +53,7 @@ VITE_SUPABASE_PUBLISHABLE_KEY=<publishable key>
 
 Then set up Supabase:
 
-1. Apply the files in `supabase/migrations/`, in order. They create the schema, RLS policies, RPCs, the `pg_cron` daily drop, and the `proof-photos` storage bucket.
+1. Apply the files in `supabase/migrations/`, in order. They create the schema, RLS policies, RPCs, the `pg_cron` daily drop, the `proof-photos` storage bucket, and the demo group.
 2. In the dashboard, turn on **Authentication > Sign In / Providers > Allow anonymous sign-ins**. Without it, sign-in fails with `anonymous_provider_disabled`.
 
 Each browser tab is its own player. The session lives in `sessionStorage`, so a reload keeps you signed in and a new tab starts fresh. To play with a friend, open the invite link in a second window.
@@ -79,6 +79,8 @@ Vite, React, TypeScript, and Supabase. It deploys on Vercel.
 | Schema, RLS, RPCs, ownership trigger | `supabase/migrations/20261210230000_fear_list_core.sql` |
 | Daily 07:00 drop with `pg_cron` | `supabase/migrations/20261210230740_daily_dare_drop.sql` |
 | Photo proof in private Storage | `supabase/migrations/20261210231146_proof_photos.sql` |
+| Demo group (`LEAPUP`), nightly rebuild, dares for late joiners | `supabase/migrations/20261211000000_late_joiners_and_demo.sql` |
+| Public read-only showcase for the website | `supabase/migrations/20261211001000_public_showcase.sql` |
 | Game logic (pure functions over one snapshot) | `src/game.ts` |
 | Data loading and the Realtime channel `group:<id>` | `src/lib/group.ts` |
 | Live refetch hook, at most once per 100 ms | `src/useGroupSnapshot.ts` |
