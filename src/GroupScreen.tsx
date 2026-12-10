@@ -16,7 +16,7 @@ import {
 import { supabase } from './lib/supabase'
 import { useAction } from './useAction'
 import { useGroupSnapshot } from './useGroupSnapshot'
-import { Arrow } from './ui'
+import { Arrow, Mark } from './ui'
 
 type Props = { groupId: string; me: string; onLeave: () => void }
 type Ctx = { snap: GroupSnapshot; me: string; reload: () => Promise<void> }
@@ -161,7 +161,9 @@ function Members({ snap, me }: Ctx) {
                   {m.display_name}
                   {m.user_id === me && <span className="row-aside"> · You</span>}
                 </p>
-                <p className="row-meta streak">🔥 {streakFor(snap, m.user_id, today)} day streak</p>
+                <p className="row-meta streak">
+                  <StreakCount n={streakFor(snap, m.user_id, today)} /> day streak
+                </p>
               </div>
             </li>
           ))}
@@ -184,7 +186,7 @@ function Today({ snap, me, reload }: Ctx) {
         <PageHead title="Today" sub={`${monthDay(today)} · Nobody has dared yet today.`} />
         <div className="today card stack">
           <div className="hero-tile" aria-hidden="true">
-            🎲
+            <Mark />
           </div>
           <div className="stack-xs">
             <h3 className="card-title">Deal today's dares</h3>
@@ -271,14 +273,8 @@ function Today({ snap, me, reload }: Ctx) {
   )
 }
 
-/** One visual per dread level: the gradient deepens and the emoji heats up. */
-const LEVELS = [
-  { emoji: '🌱', from: '#fff4ea', to: '#ffd8c4' },
-  { emoji: '🌤️', from: '#ffe9df', to: '#ffbfa9' },
-  { emoji: '⚡', from: '#ffd9cc', to: '#fa9a83' },
-  { emoji: '🔥', from: '#fdbba8', to: '#ef6b55' },
-  { emoji: '🌋', from: '#f68b73', to: '#c2453a' },
-]
+/** The lime glow behind the mark grows with how much you've been avoiding it (1-5). */
+const GLOW = [0.08, 0.13, 0.18, 0.24, 0.32]
 
 function DareCard({ snap, me, reload, dare }: Ctx & { dare: Assignment }) {
   const [proving, setProving] = useState(false)
@@ -289,7 +285,7 @@ function DareCard({ snap, me, reload, dare }: Ctx & { dare: Assignment }) {
   const done = dare.status === 'completed'
   const myProof = snap.completions.find((c) => c.assignment_id === dare.id)?.proof_text
   const picker = dare.picker_id ? nameOf(snap, dare.picker_id) : null
-  const level = LEVELS[Math.min(Math.max(item?.difficulty ?? 3, 1), 5) - 1]
+  const level = Math.min(Math.max(item?.difficulty ?? 3, 1), 5)
   const [month, day] = monthDay(localDate()).split(' ')
 
   const submit = async (e: FormEvent) => {
@@ -304,14 +300,13 @@ function DareCard({ snap, me, reload, dare }: Ctx & { dare: Assignment }) {
 
   return (
     <article className={done ? 'dare listing flip done' : 'dare listing flip'}>
-      <div className="visual" style={{ '--from': level.from, '--to': level.to } as CSSProperties}>
+      <div className="visual" style={{ '--glow': GLOW[level - 1] } as CSSProperties}>
         <span className="badge">
           <span className="spark">✦</span> {picker ? `${picker} picked for you` : 'The universe picked'}
         </span>
         {done && <span className="badge good">✓ Done</span>}
-        <span className="visual-emoji" aria-hidden="true">
-          {level.emoji}
-        </span>
+        <Mark className="visual-mark" />
+        <span className="visual-level">Avoiding it {level}/5</span>
       </div>
       <div className="listing-body">
         <div className="stack-xs">
@@ -320,7 +315,7 @@ function DareCard({ snap, me, reload, dare }: Ctx & { dare: Assignment }) {
         </div>
         <div className="stats">
           <Stat value={item ? `${item.difficulty}/5` : '–'} label="Difficulty" />
-          <Stat value={`🔥 ${streakFor(snap, me, localDate())}`} label="Streak" />
+          <Stat value={<StreakCount n={streakFor(snap, me, localDate())} />} label="Streak" />
           <Stat value={picker ?? 'Universe'} label="Picked by" />
         </div>
         <div className="why">
@@ -416,7 +411,7 @@ function Sheet({ onClose, labelledBy, children }: { onClose: () => void; labelle
   )
 }
 
-function Stat({ value, label }: { value: string; label: string }) {
+function Stat({ value, label }: { value: ReactNode; label: string }) {
   return (
     <div className="stat">
       <span className="stat-value">{value}</span>
@@ -480,7 +475,10 @@ function FeedItem({ entry, snap, me, reload }: Ctx & { entry: FeedEntry }) {
           title={entry.isMine ? "You can't cheer yourself" : 'Cheer'}
           onClick={toggle}
         >
-          {CHEER} <span key={entry.cheerCount} className="count">{entry.cheerCount}</span>
+          <Icon>
+            <path d={FLAME} />
+          </Icon>
+          Cheer <span key={entry.cheerCount} className="count">{entry.cheerCount}</span>
         </button>
         {cheer.error && <p className="error">{cheer.error}</p>}
       </div>
@@ -595,11 +593,11 @@ function Difficulty({ value }: { value: number }) {
 }
 
 const AVATAR_TINTS = [
-  ['#ffe9e4', '#d4513c'],
-  ['#fff1d6', '#a86a00'],
-  ['#e3f5eb', '#1b8a57'],
-  ['#e5efff', '#2f63c7'],
-  ['#f1e8ff', '#7a4bc9'],
+  ['#2a2f0b', '#e4f222'],
+  ['#13243f', '#8db8ff'],
+  ['#0f2e29', '#62e3cc'],
+  ['#28193f', '#c7abff'],
+  ['#331628', '#ff9fd4'],
 ]
 
 function Avatar({ id, name }: { id: string; name: string }) {
@@ -630,12 +628,24 @@ function Icon({ children }: { children: ReactNode }) {
   )
 }
 
-const BURST = ['🔥', '🎉', '💪', '✨', '🔥', '🎊']
+const BURST = ['✦', '●', '▲', '✦', '■', '✶']
+const FLAME = 'M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.4 2.6-5.6 4-8.8.5 1.8 1.5 3 2.7 3.6.3-2.4 1.6-4.6 3.3-6.1-.1 3.9 3 6.3 3 10.6 0 4.1-2.6 6.9-6.5 6.9z'
+
+function StreakCount({ n }: { n: number }) {
+  return (
+    <span className="streak-count">
+      <Icon>
+        <path d={FLAME} />
+      </Icon>
+      {n}
+    </span>
+  )
+}
 
 function Burst() {
   const [pieces] = useState(() =>
     Array.from({ length: 28 }, (_, i) => ({
-      emoji: BURST[i % BURST.length],
+      glyph: BURST[i % BURST.length],
       x: Math.round((Math.random() - 0.5) * 320),
       y: Math.round(-160 - Math.random() * 260),
       r: Math.round((Math.random() - 0.5) * 540),
@@ -649,7 +659,7 @@ function Burst() {
           key={i}
           style={{ '--x': `${p.x}px`, '--y': `${p.y}px`, '--r': `${p.r}deg`, animationDelay: `${p.delay}ms` } as CSSProperties}
         >
-          {p.emoji}
+          {p.glyph}
         </span>
       ))}
     </div>
