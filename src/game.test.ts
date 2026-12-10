@@ -45,6 +45,7 @@ function snapshot(days: Record<string, string[]>): GroupSnapshot {
           assignment_id: id,
           group_id: 'g',
           user_id: assignee,
+          proof_photo_path: null,
           proof_text: `proof ${date}`,
           created_at: `${date}T12:00:00Z`,
         })

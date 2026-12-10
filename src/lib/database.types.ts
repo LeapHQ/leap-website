@@ -143,6 +143,7 @@ export type Database = {
           created_at: string
           group_id: string
           id: string
+          proof_photo_path: string | null
           proof_text: string | null
           user_id: string
         }
@@ -152,6 +153,7 @@ export type Database = {
           created_at?: string
           group_id: string
           id?: string
+          proof_photo_path?: string | null
           proof_text?: string | null
           user_id: string
         }
@@ -160,6 +162,7 @@ export type Database = {
           created_at?: string
           group_id?: string
           id?: string
+          proof_photo_path?: string | null
           proof_text?: string | null
           user_id?: string
         }
@@ -358,11 +361,51 @@ export type Database = {
         }
         Relationships: []
       }
+      prompt_runs: {
+        Row: {
+          created_at: string
+          error: string | null
+          group_id: string
+          id: string
+          prompt_date: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          error?: string | null
+          group_id: string
+          id?: string
+          prompt_date: string
+          status: string
+        }
+        Update: {
+          created_at?: string
+          error?: string | null
+          group_id?: string
+          id?: string
+          prompt_date?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prompt_runs_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      attach_proof_photo: {
+        Args: { p_assignment_id: string; p_path: string }
+        Returns: string
+      }
       complete_assignment: {
         Args: { p_assignment_id: string; p_proof_text?: string }
         Returns: string
