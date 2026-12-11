@@ -1,10 +1,12 @@
+import { useState } from 'react'
 import { Bento } from './Bento'
 import { LeapMark } from './LeapMark'
-import { Phone } from './Phone'
+import { DEMO_APP, Phone } from './Phone'
 import { useShowcase } from './showcase'
 
 const APP = '/app'
-const DEMO = '/?code=LEAPUP'
+// Below this width the phone mockup is too small to play in, so the demo opens full screen.
+const INLINE_DEMO_MIN = 900
 
 const STEPS = [
   { n: '01', title: 'List', body: "Everyone writes down the things they've been putting off. Rate the dread, 1 to 5." },
@@ -35,6 +37,12 @@ const WHY: { big: number; bars: [string, number][]; caption: string; cite: strin
 
 export function Site() {
   const showcase = useShowcase()
+  const [demo, setDemo] = useState<'off' | 'phone' | 'full'>('off')
+  const tryDemo = () => {
+    if (window.innerWidth < INLINE_DEMO_MIN) return setDemo('full')
+    setDemo('phone')
+    document.querySelector('.hero-phone')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }
   return (
     <>
       <nav className="nav wrap">
@@ -67,14 +75,14 @@ export function Site() {
               <a className="btn btn-primary" href={APP}>
                 Start a group
               </a>
-              <a className="btn btn-ghost" href={DEMO}>
-                See the live demo
-              </a>
+              <button className="btn btn-ghost" onClick={tryDemo}>
+                Try the demo
+              </button>
             </div>
           </div>
           <div className="hero-phone">
             <LeapMark className="hero-arc" />
-            <Phone state={showcase} />
+            <Phone state={showcase} live={demo === 'phone'} onExit={() => setDemo('off')} />
           </div>
         </section>
 
@@ -83,7 +91,9 @@ export function Site() {
             <h2 id="live-title">Live from the demo crew</h2>
             <p>
               Real data from Leap's demo group, refreshed every 20 seconds.{' '}
-              <a href={DEMO}>Join them →</a>
+              <button className="link-btn" onClick={tryDemo}>
+                Try it yourself →
+              </button>
             </p>
           </div>
           <Bento state={showcase} />
@@ -160,12 +170,24 @@ export function Site() {
             <a className="btn btn-primary" href={APP}>
               Start a group
             </a>
-            <a className="btn btn-ghost" href={DEMO}>
-              See the live demo
-            </a>
+            <button className="btn btn-ghost" onClick={tryDemo}>
+              Try the demo
+            </button>
           </div>
         </section>
       </main>
+
+      {demo === 'full' && (
+        <div className="demo-full" role="dialog" aria-modal="true" aria-label="Leap demo">
+          <div className="demo-full-bar">
+            <span>Leap demo · the real app</span>
+            <button className="btn btn-primary demo-full-close" onClick={() => setDemo('off')}>
+              Close
+            </button>
+          </div>
+          <iframe src={DEMO_APP} title="Leap demo: the real app, joined to the demo crew" />
+        </div>
+      )}
 
       <footer className="footer wrap">
         <a className="brand" href="/">

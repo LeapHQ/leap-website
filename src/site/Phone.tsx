@@ -7,22 +7,31 @@ const EMOJI = ['🌱', '🌤️', '⚡', '🔥', '🌋']
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-/** A pure-CSS iPhone showing the Leap "Today" screen, cycling through the demo crew's dares. */
-export function Phone({ state }: { state: ShowcaseState }) {
+export const DEMO_APP = '/app/?code=LEAPUP'
+
+/**
+ * A pure-CSS iPhone showing the Leap "Today" screen, cycling through the demo crew's dares.
+ * With `live`, the screen becomes the real app (joined to the demo group) in an iframe, drawn at the
+ * 375px width the app is designed for and scaled to fit the screen.
+ */
+export function Phone({ state, live = false, onExit }: { state: ShowcaseState; live?: boolean; onExit?: () => void }) {
   const today = state.status === 'ready' ? state.data.today : []
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
   const current = today.length ? index % today.length : 0
 
   useEffect(() => {
-    if (today.length < 2 || paused || reducedMotion()) return
+    if (live || today.length < 2 || paused || reducedMotion()) return
     const id = window.setInterval(() => setIndex((i) => i + 1), CYCLE_MS)
     return () => window.clearInterval(id)
-  }, [today.length, paused])
+  }, [today.length, paused, live])
 
   return (
     <div className="phone-wrap" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-      <div className="phone" role="img" aria-label="The Leap app on an iPhone, showing today's dare">
+      <div
+        className={live ? 'phone phone-live' : 'phone'}
+        {...(live ? {} : { role: 'img', 'aria-label': "The Leap app on an iPhone, showing today's dare" })}
+      >
         <span className="phone-btn phone-btn-action" />
         <span className="phone-btn phone-btn-up" />
         <span className="phone-btn phone-btn-down" />
@@ -30,18 +39,24 @@ export function Phone({ state }: { state: ShowcaseState }) {
         <div className="screen">
           <StatusBar />
           <div className="island" />
-          {state.status === 'ready' && today.length ? (
+          {live ? (
+            <iframe className="screen-app" src={DEMO_APP} title="Leap demo: the real app, joined to the demo crew" />
+          ) : state.status === 'ready' && today.length ? (
             <AppScreen data={state.data} dare={today[current]} />
           ) : (
             <ScreenPlaceholder>
               {state.status === 'error' ? 'The demo crew is offline right now.' : 'Waking the demo crew…'}
             </ScreenPlaceholder>
           )}
-          <TabBar />
+          {!live && <TabBar />}
           <span className="home-indicator" />
         </div>
       </div>
-      {today.length > 1 && (
+      {live ? (
+        <button className="btn btn-ghost demo-exit" onClick={onExit}>
+          Exit demo
+        </button>
+      ) : today.length > 1 && (
         <div className="phone-people" role="tablist" aria-label="Whose dare the phone shows">
           {today.map((d, i) => (
             <button
