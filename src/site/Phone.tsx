@@ -7,7 +7,7 @@ const EMOJI = ['🌱', '🌤️', '⚡', '🔥', '🌋']
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-export const DEMO_APP = '/app/?code=LEAPUP'
+import { DEMO_APP_URL as DEMO_APP } from './links'
 
 /**
  * A pure-CSS iPhone showing the Leap "Today" screen, cycling through the demo crew's dares.

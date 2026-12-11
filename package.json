@@ -1,14 +1,12 @@
 {
-  "name": "leap",
+  "name": "leap-website",
   "private": true,
   "version": "0.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build && node scripts/arrange-dist.mjs",
-    "preview": "vite preview",
-    "test": "vitest run --dir src",
-    "verify:loop": "tsx scripts/verify-loop.ts"
+    "build": "tsc -b && vite build",
+    "preview": "vite preview"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

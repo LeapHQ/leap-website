@@ -104,9 +104,9 @@ a {
 }
 
 .brand-mark {
-  width: 28px;
-  height: 28px;
-  color: var(--lime);
+  width: 26px;
+  height: 26px;
+  color: var(--text);
 }
 
 .nav-link {
@@ -317,6 +317,8 @@ h1 {
   left: 50%;
   transform: translate(-50%, -54%);
   color: var(--surface);
+  /* both steps stay quiet behind the phone */
+  --lime: #1a1a1a;
   pointer-events: none;
 }
 
@@ -1348,7 +1350,7 @@ h1 {
 .final-mark {
   width: 72px;
   height: 72px;
-  color: var(--lime);
+  color: var(--text);
   margin-bottom: 28px;
 }
 
@@ -1539,4 +1541,9 @@ h1 {
   height: 34px;
   padding: 0 14px;
   font-size: 13px;
+}
+
+/* The mark on a lime tile: both steps in ink, or the lime step vanishes. */
+.app-group-mark svg {
+  --lime: currentColor;
 }

@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { Bento } from './Bento'
 import { LeapMark } from './LeapMark'
-import { DEMO_APP, Phone } from './Phone'
+import { Phone } from './Phone'
+import { APP_URL, DEMO_APP_URL as DEMO_APP } from './links'
 import { useShowcase } from './showcase'
 
-const APP = '/app'
+const APP = APP_URL
 // Below this width the phone mockup is too small to play in, so the demo opens full screen.
 const INLINE_DEMO_MIN = 900
 
