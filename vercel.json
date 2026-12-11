@@ -1,0 +1,36 @@
+{
+  "redirects": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "code"
+        }
+      ],
+      "destination": "https://leap-play.vercel.app/",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "g"
+        }
+      ],
+      "destination": "https://leap-play.vercel.app/",
+      "permanent": false
+    },
+    {
+      "source": "/app",
+      "destination": "https://leap-play.vercel.app/",
+      "permanent": false
+    },
+    {
+      "source": "/app/:path*",
+      "destination": "https://leap-play.vercel.app/",
+      "permanent": false
+    }
+  ]
+}
