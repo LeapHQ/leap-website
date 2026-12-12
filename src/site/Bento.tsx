@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { timeAgo, type ShowcaseState } from './showcase'
+import { timeAgo, type Showcase } from './showcase'
 
 /** Eases a number from its previous value to `target` once the element is on screen. */
 function useCountUp(target: number, ms = 1100) {
@@ -48,26 +48,8 @@ function Count({ n }: { n: number }) {
   )
 }
 
-export function Bento({ state }: { state: ShowcaseState }) {
-  if (state.status === 'loading') {
-    return (
-      <div className="bento" aria-busy="true">
-        {['feed', 'done', 'cheers', 'today', 'crew'].map((a) => (
-          <div key={a} className={`tile tile-${a} tile-loading`} />
-        ))}
-      </div>
-    )
-  }
-  if (state.status === 'error') {
-    return (
-      <div className="bento-error" role="status">
-        <p>The demo crew isn't answering right now.</p>
-        <span>{state.message}. We'll try again in a few seconds.</span>
-      </div>
-    )
-  }
-
-  const { today, recent, totals } = state.data
+export function Bento({ data }: { data: Showcase }) {
+  const { today, recent, totals } = data
   const doneToday = today.filter((d) => d.done).length
   const pct = today.length ? Math.round((doneToday / today.length) * 100) : 0
 

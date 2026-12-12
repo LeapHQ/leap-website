@@ -65,7 +65,7 @@ export function Site() {
           </div>
           <div className="hero-phone">
             <LeapMark className="hero-arc" />
-            <Phone state={showcase} />
+            <Phone data={showcase} />
           </div>
         </section>
 
@@ -74,7 +74,7 @@ export function Site() {
             <h2 id="live-title">A week in the demo crew</h2>
             <p>Five friends, seven days of dares. This is what Leap looks like when a group is playing.</p>
           </div>
-          <Bento state={showcase} />
+          <Bento data={showcase} />
         </section>
 
         <section className="rule wrap" aria-labelledby="rule-title">
@@ -159,7 +159,6 @@ export function Site() {
           <LeapMark className="brand-mark" />
           Leap
         </a>
-        <span>Built on Supabase</span>
         <span>Coming soon to iPhone</span>
       </footer>
     </>

@@ -158,24 +158,9 @@ a {
   transform: scale(0.97);
 }
 
-.btn-primary {
-  background: var(--lime);
-  color: var(--on-lime);
-}
 
-.btn-primary:hover {
-  background: #eef75a;
-}
 
-.btn-ghost {
-  border: 1px solid var(--hairline);
-  color: var(--text);
-}
 
-.btn-ghost:hover {
-  border-color: #4a4a4a;
-  background: var(--surface);
-}
 
 /* ---------- Shared labels ---------- */
 
@@ -785,24 +770,7 @@ h1 {
   margin-top: 8px;
 }
 
-.skeleton {
-  border-radius: 12px;
-  background: linear-gradient(90deg, var(--surface) 30%, var(--raised) 50%, var(--surface) 70%) 0 0 / 300% 100%;
-  animation: shimmer 1.4s linear infinite;
-}
 
-.sk-top {
-  height: 26px;
-  width: 60%;
-}
-.sk-title {
-  height: 34px;
-  width: 40%;
-}
-.sk-card {
-  height: 360px;
-  border-radius: 18px;
-}
 
 @keyframes shimmer {
   to {
@@ -929,11 +897,6 @@ h1 {
   grid-area: crew;
 }
 
-.tile-loading {
-  min-height: 170px;
-  background: linear-gradient(90deg, var(--surface) 30%, var(--raised) 50%, var(--surface) 70%) 0 0 / 300% 100%;
-  animation: shimmer 1.4s linear infinite;
-}
 
 .tile-done,
 .tile-cheers {
@@ -1135,23 +1098,8 @@ h1 {
   color: #6b6b66;
 }
 
-.bento-error {
-  padding: 40px;
-  border: 1px dashed var(--hairline);
-  border-radius: var(--radius);
-  text-align: center;
-}
 
-.bento-error span {
-  color: var(--muted);
-  font-size: 14px;
-}
 
-.bento-stale {
-  grid-column: 1 / -1;
-  font-size: 13px;
-  color: var(--muted);
-}
 
 /* ---------- The one rule ---------- */
 
