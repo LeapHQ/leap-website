@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 export type TodayDare = {
   assignee: string
@@ -29,52 +29,20 @@ export type ShowcaseState =
   /** `stale` is true when the latest poll failed and we are showing the last good data. */
   | { status: 'ready'; data: Showcase; stale: boolean }
 
-const POLL_MS = 20_000
+import snapshot from './showcase-snapshot.json'
 
-async function fetchShowcase(signal: AbortSignal): Promise<Showcase> {
-  const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/rest/v1/rpc/public_showcase`, {
-    method: 'POST',
-    headers: {
-      apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-      'Content-Type': 'application/json',
-    },
-    body: '{}',
-    signal,
-  })
-  if (!res.ok) throw new Error(`Showcase request failed (${res.status})`)
-  const data = (await res.json()) as Showcase
-  if (!Array.isArray(data?.today) || !Array.isArray(data?.recent) || !data?.totals) {
-    throw new Error('Showcase returned an unexpected shape')
-  }
-  return data
-}
+// A snapshot of the demo crew's activity, taken 2026-12-12 when the game database was retired.
+// Timestamps move forward with the clock so "2 hr ago" stays true on any day.
+const TAKEN_AT = Date.parse('2026-12-12T03:52:14Z')
 
-/** Polls the demo group's public showcase. Keeps the last good data when a poll fails. */
+/** The demo crew's showcase, from the saved snapshot. */
 export function useShowcase(): ShowcaseState {
-  const [state, setState] = useState<ShowcaseState>({ status: 'loading' })
-
-  useEffect(() => {
-    let ctrl = new AbortController()
-    const load = () => {
-      ctrl.abort()
-      const mine = (ctrl = new AbortController())
-      fetchShowcase(mine.signal)
-        .then((data) => setState({ status: 'ready', data, stale: false }))
-        .catch((err: unknown) => {
-          if (mine.signal.aborted) return
-          const message = err instanceof Error ? err.message : 'Could not reach the demo crew'
-          setState((prev) => (prev.status === 'ready' ? { ...prev, stale: true } : { status: 'error', message }))
-        })
-    }
-    load()
-    const id = window.setInterval(load, POLL_MS)
-    return () => {
-      window.clearInterval(id)
-      ctrl.abort()
-    }
-  }, [])
-
-  return state
+  const [data] = useState<Showcase>(() => {
+    const shift = Date.now() - TAKEN_AT
+    const raw = snapshot as Showcase
+    return { ...raw, recent: raw.recent.map((r) => ({ ...r, at: new Date(Date.parse(r.at) + shift).toISOString() })) }
+  })
+  return { status: 'ready', data, stale: false }
 }
 
 const torontoDay = (d: Date) => d.toLocaleDateString('en-CA', { timeZone: 'America/Toronto' })

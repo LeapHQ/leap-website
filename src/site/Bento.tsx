@@ -76,7 +76,6 @@ export function Bento({ state }: { state: ShowcaseState }) {
       <section className="tile tile-feed" aria-label="Latest proof">
         <header className="tile-head">
           <span>Latest proof</span>
-          <span className="live-dot">Live</span>
         </header>
         <ol className="feed">
           {recent.slice(0, 5).map((r) => (
@@ -150,7 +149,6 @@ export function Bento({ state }: { state: ShowcaseState }) {
         </div>
       </section>
 
-      {state.stale && <p className="bento-stale">Showing the last update. Reconnecting…</p>}
     </div>
   )
 }

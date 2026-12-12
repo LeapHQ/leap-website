@@ -1,0 +1,8 @@
+{"today" : [{"assignee" : "Alex", "picker" : "Maya", "title" : "Delete 100 photos", "difficulty" : 1, "done" : false}, {"assignee" : "Jordan", "picker" : "Priya", "title" : "Meditate for 10 minutes", "difficulty" : 1, "done" : false}, {"assignee" : "Sam", "picker" : "Jordan", "title" : "Book the haircut", "difficulty" : 1, "done" : false}, {"assignee" : "Maya", "picker" : "Sam", "title" : "Ask for a raise", "difficulty" : 5, "done" : true}, {"assignee" : "Priya", "picker" : "Alex", "title" : "Call grandma", "difficulty" : 2, "done" : true}], "recent" : [{"name":"Maya","title":"Ask for a raise","proof":"Photo or it didn't happen: trust me, it happened.","at":"2026-12-11T17:58:15.718447+00:00","cheers":2}, 
+ {"name":"Priya","title":"Call grandma","proof":"Photo or it didn't happen: trust me, it happened.","at":"2026-12-11T14:53:21.809145+00:00","cheers":0}, 
+ {"name":"Alex","title":"Sign up for the 5K","proof":"Not pretty, but done.","at":"2026-12-10T19:11:52.233481+00:00","cheers":3}, 
+ {"name":"Priya","title":"Call grandma","proof":"Did it before coffee. Feeling unstoppable.","at":"2026-12-10T14:15:19.436191+00:00","cheers":3}, 
+ {"name":"Maya","title":"Ask for a raise","proof":"Hated it for 5 minutes, loved it after.","at":"2026-12-10T12:30:01.057666+00:00","cheers":1}, 
+ {"name":"Sam","title":"Go to the gym","proof":"Done. Took way less time than the dread did.","at":"2026-12-09T19:08:16.806486+00:00","cheers":3}, 
+ {"name":"Priya","title":"Call grandma","proof":"Not pretty, but done.","at":"2026-12-09T18:44:41.225136+00:00","cheers":3}, 
+ {"name":"Alex","title":"Practice guitar for 15 minutes","proof":"Not pretty, but done.","at":"2026-12-09T14:49:13.913454+00:00","cheers":3}], "totals" : {"dares_done" : 27, "cheers" : 55, "players" : 5}}
