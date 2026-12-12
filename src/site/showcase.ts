@@ -23,11 +23,6 @@ export type Showcase = {
   totals: { dares_done: number; cheers: number; players: number }
 }
 
-export type ShowcaseState =
-  | { status: 'loading' }
-  | { status: 'error'; message: string }
-  /** `stale` is true when the latest poll failed and we are showing the last good data. */
-  | { status: 'ready'; data: Showcase; stale: boolean }
 
 import snapshot from './showcase-snapshot.json'
 
@@ -36,13 +31,13 @@ import snapshot from './showcase-snapshot.json'
 const TAKEN_AT = Date.parse('2026-12-12T03:52:14Z')
 
 /** The demo crew's showcase, from the saved snapshot. */
-export function useShowcase(): ShowcaseState {
+export function useShowcase(): Showcase {
   const [data] = useState<Showcase>(() => {
     const shift = Date.now() - TAKEN_AT
     const raw = snapshot as Showcase
     return { ...raw, recent: raw.recent.map((r) => ({ ...r, at: new Date(Date.parse(r.at) + shift).toISOString() })) }
   })
-  return { status: 'ready', data, stale: false }
+  return data
 }
 
 const torontoDay = (d: Date) => d.toLocaleDateString('en-CA', { timeZone: 'America/Toronto' })

@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { LeapMark } from './LeapMark'
-import { streakFor, type Showcase, type ShowcaseState, type TodayDare } from './showcase'
+import { streakFor, type Showcase, type TodayDare } from './showcase'
 
 const CYCLE_MS = 5000
 const EMOJI = ['🌱', '🌤️', '⚡', '🔥', '🌋']
@@ -9,8 +9,8 @@ const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)'
 
 
 /** A pure-CSS iPhone showing the Leap "Today" screen, cycling through the demo crew's dares. */
-export function Phone({ state }: { state: ShowcaseState }) {
-  const today = state.status === 'ready' ? state.data.today : []
+export function Phone({ data }: { data: Showcase }) {
+  const today = data.today
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
   const current = today.length ? index % today.length : 0
@@ -31,13 +31,7 @@ export function Phone({ state }: { state: ShowcaseState }) {
         <div className="screen">
           <StatusBar />
           <div className="island" />
-          {state.status === 'ready' && today.length ? (
-            <AppScreen data={state.data} dare={today[current]} />
-          ) : (
-            <ScreenPlaceholder>
-              {state.status === 'error' ? 'The demo crew is offline right now.' : 'Waking the demo crew…'}
-            </ScreenPlaceholder>
-          )}
+          <AppScreen data={data} dare={today[current]} />
           <TabBar />
           <span className="home-indicator" />
         </div>
@@ -151,16 +145,6 @@ function Stat({ value, label }: { value: string; label: string }) {
   )
 }
 
-function ScreenPlaceholder({ children }: { children: ReactNode }) {
-  return (
-    <div className="app app-placeholder">
-      <div className="skeleton sk-top" />
-      <div className="skeleton sk-title" />
-      <div className="skeleton sk-card" />
-      <p>{children}</p>
-    </div>
-  )
-}
 
 function StatusBar() {
   return (
